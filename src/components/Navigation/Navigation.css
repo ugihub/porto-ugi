@@ -52,6 +52,7 @@
     border: none;
     color: var(--color-text-muted);
     padding: 10px 16px;
+    text-decoration: none;
     cursor: pointer;
     transition: color var(--transition-fast);
 }
@@ -139,16 +140,6 @@
     color: #ffffff;
 }
 
-.mobile-lang-row {
-    padding-top: 12px;
-}
-
-.lang-switcher--mobile .lang-btn {
-    min-width: 56px;
-    height: 44px;
-    font-size: 0.85rem;
-}
-
 .nav-cta {
     background: var(--color-primary);
     color: var(--color-bg);
@@ -166,6 +157,10 @@
 
 .mobile-menu-btn {
     display: none;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    min-height: 40px;
     background: none;
     border: none;
     color: var(--color-text);
@@ -208,6 +203,7 @@
     font-size: 2rem;
     font-weight: 700;
     text-transform: uppercase;
+    text-decoration: none;
     cursor: pointer;
     transition: all 0.3s ease;
     text-align: left;
@@ -240,7 +236,37 @@
 }
 
 @media (max-width: 576px) {
+    .navigation {
+        padding: 16px 0;
+    }
+
+    .navigation.scrolled {
+        padding: 12px 0;
+    }
+
+    .nav-actions {
+        gap: 8px;
+    }
+
+    .lang-btn {
+        min-width: 34px;
+        height: 32px;
+        padding: 0 7px;
+        font-size: 0.7rem;
+    }
+
     .mobile-menu {
         max-width: 100%;
+        padding: 96px 24px 40px;
+    }
+
+    .mobile-menu-content {
+        gap: 18px;
+    }
+
+    .mobile-nav-link {
+        font-size: clamp(1.55rem, 7vw, 2rem);
+        gap: 16px;
+        min-height: 44px;
     }
 }

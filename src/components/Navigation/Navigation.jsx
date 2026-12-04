@@ -4,6 +4,7 @@ import { FaBars, FaTimes, FaPalette } from 'react-icons/fa'
 import { useDispatch } from 'react-redux'
 import { setLocale } from '../../features/language/languageSlice'
 import { useI18n } from '../../features/language/useI18n'
+import { buildSectionPath, shouldHandleClientNavigation } from '../../features/skills/skillRouter'
 import './Navigation.css'
 
 const NAV_LINK_KEYS = [
@@ -70,6 +71,12 @@ const Navigation = ({ onOpenCustomizer, onNavigateSection, isDetailPage = false 
         setIsMobileMenuOpen(false)
     }
 
+    const handleSectionLinkClick = (event, id) => {
+        if (!shouldHandleClientNavigation(event)) return
+        event.preventDefault()
+        scrollToSection(id)
+    }
+
     const handleChangeLocale = (nextLocale) => {
         dispatch(setLocale(nextLocale))
     }
@@ -85,7 +92,7 @@ const Navigation = ({ onOpenCustomizer, onNavigateSection, isDetailPage = false 
                 <div className="nav-container">
                     {/* Logo */}
                     <motion.div className="logo" whileHover={{ scale: 1.02 }} data-magnetic>
-                        <a href="#hero" onClick={(e) => { e.preventDefault(); scrollToSection('hero'); }}>
+                        <a href={buildSectionPath('hero')} onClick={(e) => handleSectionLinkClick(e, 'hero')}>
                             <span className="logo-text">UGI<span className="logo-dot">.</span></span>
                         </a>
                     </motion.div>
@@ -93,17 +100,18 @@ const Navigation = ({ onOpenCustomizer, onNavigateSection, isDetailPage = false 
                     {/* Desktop Nav */}
                     <div className="nav-links-desktop">
                         {NAV_LINK_KEYS.map((link, index) => (
-                            <motion.button
+                            <motion.a
                                 key={link.id}
                                 className={`nav-link ${effectiveActiveSection === link.id ? 'active' : ''}`}
-                                onClick={() => scrollToSection(link.id)}
+                                href={buildSectionPath(link.id)}
+                                onClick={(e) => handleSectionLinkClick(e, link.id)}
                                 initial={{ opacity: 0, y: -20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.1 + index * 0.05, duration: 0.5 }}
                             >
                                 <span className="link-number mono">0{index + 1}</span>
                                 <span className="link-text">{t(link.labelKey)}</span>
-                            </motion.button>
+                            </motion.a>
                         ))}
                     </div>
 
@@ -160,27 +168,19 @@ const Navigation = ({ onOpenCustomizer, onNavigateSection, isDetailPage = false 
                     >
                         <div className="mobile-menu-content">
                             {NAV_LINK_KEYS.map((link, index) => (
-                                <motion.button
+                                <motion.a
                                     key={link.id}
                                     className={`mobile-nav-link ${effectiveActiveSection === link.id ? 'active' : ''}`}
-                                    onClick={() => scrollToSection(link.id)}
+                                    href={buildSectionPath(link.id)}
+                                    onClick={(e) => handleSectionLinkClick(e, link.id)}
                                     initial={{ opacity: 0, x: 50 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     transition={{ delay: 0.1 + index * 0.08 }}
                                 >
                                     <span className="link-number mono">0{index + 1}</span>
                                     <span className="link-label">{t(link.labelKey)}</span>
-                                </motion.button>
+                                </motion.a>
                             ))}
-
-                            <div className="mobile-lang-row">
-                                <LanguageSwitcher
-                                    className="lang-switcher--mobile"
-                                    label={t('nav.langSwitchLabel')}
-                                    locale={locale}
-                                    onSelect={handleChangeLocale}
-                                />
-                            </div>
                         </div>
                     </motion.div>
                 )}

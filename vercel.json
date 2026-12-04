@@ -2,13 +2,14 @@
     "buildCommand": "npm run build",
     "outputDirectory": "dist",
     "framework": "vite",
+    "trailingSlash": false,
     "rewrites": [
         {
             "source": "/api/(.*)",
             "destination": "/api/$1"
         },
         {
-            "source": "/((?!api/).*)",
+            "source": "/((?!api/|assets/|robots\\.txt$|sitemap\\.xml$|logo\\.png$|vite\\.svg$).*)",
             "destination": "/index.html"
         }
     ],

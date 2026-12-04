@@ -21,12 +21,22 @@ import Contact from './sections/Contact'
 // Hooks & Routing
 import { useTheme } from './contexts/ThemeContext'
 import { LANGUAGE_STORAGE_KEY } from './features/language/languageSlice'
-import { buildSkillPath, parseSkillSlugFromPath } from './features/skills/skillRouter'
+import { getSeoMetadataForPath } from './features/seo/seoConfig'
+import { applySeoToDocument } from './features/seo/seoHead'
+import {
+    buildSectionPath,
+    buildSkillPath,
+    parseSectionIdFromPath,
+    parseSkillSlugFromPath
+} from './features/skills/skillRouter'
 import { clearActiveSkill, setActiveSkillSlug } from './features/skills/skillsSlice'
 
 function App() {
     const [isLoading, setIsLoading] = useState(true)
     const [isCustomizerOpen, setIsCustomizerOpen] = useState(false)
+    const [currentPath, setCurrentPath] = useState(() => (
+        typeof window !== 'undefined' ? window.location.pathname : '/'
+    ))
     useTheme()
     const dispatch = useDispatch()
     const activeSkillSlug = useSelector((state) => state.skills.activeSkillSlug)
@@ -42,12 +52,25 @@ function App() {
     }, [locale])
 
     useEffect(() => {
+        applySeoToDocument(getSeoMetadataForPath(currentPath, locale))
+    }, [currentPath, locale])
+
+    useEffect(() => {
         const syncFromLocation = () => {
-            const slug = parseSkillSlugFromPath(window.location.pathname)
+            const pathname = window.location.pathname
+            setCurrentPath(pathname)
+            const slug = parseSkillSlugFromPath(pathname)
             if (slug) {
                 dispatch(setActiveSkillSlug(slug))
-            } else {
-                dispatch(clearActiveSkill())
+                return
+            }
+
+            dispatch(clearActiveSkill())
+            const sectionId = parseSectionIdFromPath(pathname)
+            if (sectionId) {
+                requestAnimationFrame(() => {
+                    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
+                })
             }
         }
 
@@ -61,13 +84,19 @@ function App() {
         if (window.location.pathname !== targetPath) {
             window.history.pushState({ skillSlug: slug }, '', targetPath)
         }
+        setCurrentPath(targetPath)
         dispatch(setActiveSkillSlug(slug))
         window.scrollTo({ top: 0, behavior: 'auto' })
     }, [dispatch])
 
     const navigateHome = useCallback((sectionId = 'playground') => {
+        const targetPath = buildSectionPath(sectionId)
+        if (window.location.pathname !== targetPath) {
+            window.history.pushState({ sectionId }, '', targetPath)
+        }
+        setCurrentPath(targetPath)
+
         if (activeSkillSlug !== null || parseSkillSlugFromPath(window.location.pathname)) {
-            window.history.pushState({}, '', '/')
             dispatch(clearActiveSkill())
             requestAnimationFrame(() => {
                 document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })

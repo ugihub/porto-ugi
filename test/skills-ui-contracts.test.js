@@ -32,3 +32,26 @@ test('Projects tabs expose data-tab-id so AIChatbot tab switching stays locale-i
   assert.match(projects, /data-tab-id=\{tab\.id\}/)
   assert.match(chatbot, /data-tab-id/)
 })
+
+test('Navigation renders EN/ID language switcher only in the top bar and not inside mobile menu list', () => {
+  const navJsx = read('src/components/Navigation/Navigation.jsx')
+  const navCss = read('src/components/Navigation/Navigation.css')
+  assert.doesNotMatch(navJsx, /mobile-lang-row|lang-switcher--mobile/)
+  assert.equal((navJsx.match(/<LanguageSwitcher\b/g) || []).length, 1)
+  assert.doesNotMatch(navCss, /\.mobile-lang-row\b|\.lang-switcher--mobile\b/)
+})
+
+test('Playground.css provides mobile layout containment, horizontal scrollable filter pills, and stacked detail actions', () => {
+  const css = read('src/sections/Playground/Playground.css')
+  assert.match(css, /min-width:\s*0;/)
+
+  const mobileMarker = '@media (max-width: 679px)'
+  const mobileIndex = css.indexOf(mobileMarker)
+  assert.ok(mobileIndex !== -1, 'Expected @media (max-width: 679px) block in Playground.css')
+  const mobileCss = css.slice(mobileIndex)
+
+  assert.match(mobileCss, /\.skills-filter-group\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*overflow-x:\s*auto;/s)
+  assert.match(mobileCss, /\.skills-search-box\s*\{[^}]*width:\s*100%;[^}]*max-width:\s*none;/s)
+  assert.match(mobileCss, /\.detail-tablist\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*overflow-x:\s*auto;/s)
+  assert.match(mobileCss, /\.skill-detail-actions\s*\{[^}]*flex-direction:\s*column;/s)
+})

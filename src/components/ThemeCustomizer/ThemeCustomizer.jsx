@@ -2,10 +2,12 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FaTimes, FaCheck, FaMoon, FaSun } from 'react-icons/fa'
 import { useTheme } from '../../contexts/ThemeContext'
+import { useI18n } from '../../features/language/useI18n'
 import './ThemeCustomizer.css'
 
 const ThemeCustomizer = ({ isOpen, onClose }) => {
     const { theme, updateTheme } = useTheme()
+    const { t } = useI18n()
     
     // Determine initial mode based on background color
     const [mode, setMode] = useState(() => {
@@ -165,8 +167,8 @@ const ThemeCustomizer = ({ isOpen, onClose }) => {
                     >
                         <div className="customizer-header">
                             <div>
-                                <h3>SELECT THEME</h3>
-                                <p className="mono">CHOOSE YOUR VIBE</p>
+                                <h3>{t('customizer.title')}</h3>
+                                <p className="mono">{t('customizer.subtitle')}</p>
                             </div>
                             <div className="header-actions">
                                 <button className="mode-toggle" onClick={toggleMode}>
@@ -180,7 +182,7 @@ const ThemeCustomizer = ({ isOpen, onClose }) => {
 
                         <div className="customizer-content">
                             <h4 className="section-label mono">
-                                {mode === 'dark' ? '// DARK MODE' : '// LIGHT MODE'}
+                                {mode === 'dark' ? t('customizer.darkMode') : t('customizer.lightMode')}
                             </h4>
                             <div className="theme-grid">
                                 {activePresets.map((preset) => (

@@ -5,6 +5,9 @@ import { IoClose, IoSend } from 'react-icons/io5'
 import { FaGithub, FaLinkedin, FaInstagram, FaEnvelope } from 'react-icons/fa'
 import { parseActions } from '../../features/chatbot/actions.js'
 import { formatChatMarkdown } from '../../features/chatbot/markdown.js'
+import { aiSkills } from '../../data/aiSkillsContent.js'
+import { buildSkillPath } from '../../features/skills/skillRouter.js'
+import { useI18n } from '../../features/language/useI18n.js'
 import './AIChatbot.css'
 
 // Portfolio data context for the AI
@@ -28,15 +31,9 @@ const PORTFOLIO_DATA = {
         { name: 'Python', level: 80 }, { name: 'React', level: 78 }, { name: 'Model delivery', level: 75 },
     ],
     sections: ['hero', 'about', 'projects', 'playground', 'contact'],
-    lab: ['WarehouseFlow Tool-Call Console', 'RAG Retrieval Inspector', 'Agent Reliability Gate', 'Token and Cost Estimator'],
+    aiSkills: aiSkills.map(({ slug, title, category }) => ({ slug, title, category })),
 }
 
-const QUICK_ACTIONS = [
-    { label: '👤 About Ugi', message: 'Siapa Ugi?' },
-    { label: '🚀 Projects', message: 'Apa saja proyek yang pernah dikerjakan?' },
-    { label: '🛠️ Skills', message: 'Apa saja skill yang dimiliki?' },
-    { label: '📧 Contact', message: 'Bagaimana cara menghubungi Ugi?' },
-]
 
 const readJsonResponse = async (response) => {
     const contentType = response.headers.get('content-type') || ''
@@ -55,36 +52,42 @@ const executeActions = (actions) => {
         setTimeout(() => {
             switch (action.type) {
                 case 'navigate': {
-                    const section = document.getElementById(action.target)
-                    if (section) {
-                        section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    if (window.location.pathname !== '/') {
+                        window.history.pushState({}, '', '/')
+                        window.dispatchEvent(new Event('popstate'))
                     }
+                    requestAnimationFrame(() => {
+                        const section = document.getElementById(action.target)
+                        if (section) {
+                            section.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                        }
+                    })
                     break
                 }
                 case 'tab': {
-                    // Find and click the tab button
-                    const tabButtons = document.querySelectorAll('.tab-btn')
-                    tabButtons.forEach(btn => {
-                        const tabText = btn.querySelector('.mono')
-                        if (tabText && tabText.textContent.toLowerCase().includes(action.target)) {
-                            btn.click()
-                        }
-                    })
+                    const tabMap = { projects: 'ai', ai: 'ai', tools: 'tools', credentials: 'credentials' }
+                    const resolvedTab = tabMap[action.target] || action.target
+                    const directMatch = document.querySelector(`.tab-btn[data-tab-id="${resolvedTab}"]`)
+                    if (directMatch) {
+                        directMatch.click()
+                    } else {
+                        const tabButtons = document.querySelectorAll('.tab-btn')
+                        tabButtons.forEach(btn => {
+                            const tabText = btn.querySelector('.mono')
+                            if (tabText && tabText.textContent.toLowerCase().includes(action.target)) {
+                                btn.click()
+                            }
+                        })
+                    }
                     break
                 }
-                case 'ptab': {
-                    const labTargets = {
-                        warehouse: 'warehouseflow',
-                        retrieval: 'rag inspector',
-                        reliability: 'reliability gate',
-                        estimator: 'token estimator'
+                case 'skill': {
+                    const skillPath = buildSkillPath(action.target)
+                    if (window.location.pathname !== skillPath) {
+                        window.history.pushState({ skillSlug: action.target }, '', skillPath)
                     }
-                    const playgroundTabs = document.querySelectorAll('.playground-tab')
-                    playgroundTabs.forEach(btn => {
-                        if (btn.textContent.toLowerCase().includes(labTargets[action.target] || action.target)) {
-                            btn.click()
-                        }
-                    })
+                    window.dispatchEvent(new Event('popstate'))
+                    window.scrollTo({ top: 0, behavior: 'auto' })
                     break
                 }
                 case 'open': {
@@ -131,6 +134,8 @@ const incrementRateLimit = (currentCount) => {
 }
 
 const AIChatbot = () => {
+    const { t } = useI18n()
+    const quickActions = t('chatbot.quickActions')
     const [isOpen, setIsOpen] = useState(false)
     const [messages, setMessages] = useState([])
     const [input, setInput] = useState('')
@@ -200,7 +205,7 @@ const AIChatbot = () => {
                 throw new Error(data.error || 'Server error occurred')
             }
 
-            const rawContent = data.content || 'Sorry, I could not process that.'
+            const rawContent = data.content || t('chatbot.fallbackReply')
 
             // Parse actions from AI response
             const { cleanText, actions } = parseActions(rawContent)
@@ -224,13 +229,13 @@ const AIChatbot = () => {
                 ...prev,
                 {
                     role: 'assistant',
-                    content: 'Maaf, sistem sedang sibuk atau menolak permintaan (coba verifikasi anti-bot). Coba lagi nanti ya! 🤖',
+                    content: t('chatbot.errorReply'),
                 },
             ])
         } finally {
             setIsLoading(false)
         }
-    }, [input, messages, isLoading])
+    }, [input, messages, isLoading, t])
 
     const handleKeyDown = (e) => {
         if (e.key === 'Enter' && !e.shiftKey) {
@@ -294,7 +299,7 @@ const AIChatbot = () => {
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     >
-                        {QUICK_ACTIONS.map((action, idx) => (
+                        {quickActions.map((action, idx) => (
                             <button
                                 key={idx}
                                 className="floating-pill"
@@ -327,8 +332,8 @@ const AIChatbot = () => {
                                     <RiRobot2Fill />
                                 </div>
                                 <div className="chatbot-header-text">
-                                    <h4>AI Assistant</h4>
-                                    <span>● Online</span>
+                                    <h4>{t('chatbot.headerTitle')}</h4>
+                                    <span>{t('chatbot.statusOnline')}</span>
                                 </div>
                             </div>
                             <button className="chatbot-close" onClick={toggleChat}>
@@ -341,13 +346,10 @@ const AIChatbot = () => {
                             {messages.length === 0 && (
                                 <div className="chat-welcome">
                                     <span className="welcome-icon">🤖</span>
-                                    <h5>Hi! I&apos;m Ugi&apos;s AI Assistant</h5>
-                                    <p>
-                                        Saya bisa menjawab pertanyaan tentang Ugi dan juga
-                                        mengarahkan kamu ke bagian yang tepat di website ini!
-                                    </p>
+                                    <h5>{t('chatbot.welcomeTitle')}</h5>
+                                    <p>{t('chatbot.welcomeBody')}</p>
                                     <div className="chat-quick-actions">
-                                        {QUICK_ACTIONS.map((action, idx) => (
+                                        {quickActions.map((action, idx) => (
                                             <button
                                                 key={idx}
                                                 className="quick-action-btn"
@@ -384,7 +386,7 @@ const AIChatbot = () => {
                             <input
                                 ref={inputRef}
                                 type="text"
-                                placeholder="Tanya sesuatu..."
+                                placeholder={t('chatbot.inputPlaceholder')}
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
                                 onKeyDown={handleKeyDown}
@@ -418,8 +420,8 @@ const AIChatbot = () => {
                                 <IoClose />
                             </button>
                             <div className="limit-popup-icon">🤖</div>
-                            <h3>Ayo Kenal Lebih dekat lagi dengan Mengunjungi Profil aku yaa!!</h3>
-                            <p>Maaf, untuk menjaga kualitas layanan, kami membatasi jumlah pesan harian per pengguna. Yuk kenal Ugi lebih dekat lewat sosial media berikut!</p>
+                            <h3>{t('chatbot.limitTitle')}</h3>
+                            <p>{t('chatbot.limitBody')}</p>
                             <div className="limit-social-links">
                                 <a href={PORTFOLIO_DATA.github} target="_blank" rel="noopener noreferrer" className="social-link github">
                                     <FaGithub /> GitHub
@@ -431,7 +433,7 @@ const AIChatbot = () => {
                                     <FaInstagram /> Instagram
                                 </a>
                                 <a href="mailto:ugisugimanr@gmail.com" className="social-link email">
-                                    <FaEnvelope /> Email
+                                    <FaEnvelope /> {t('chatbot.emailLabel')}
                                 </a>
                             </div>
                         </motion.div>

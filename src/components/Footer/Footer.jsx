@@ -1,13 +1,22 @@
 import { motion } from 'framer-motion'
 import { FaGithub, FaLinkedin, FaHeart, FaInstagram } from 'react-icons/fa'
 import { HiArrowUp } from 'react-icons/hi'
+import { shouldHandleClientNavigation } from '../../features/skills/skillRouter.js'
+import { useI18n } from '../../features/language/useI18n.js'
 import './Footer.css'
 
-const Footer = () => {
+const Footer = ({ onNavigateSection }) => {
     const currentYear = new Date().getFullYear()
+    const { t } = useI18n()
 
     const scrollToTop = () => {
         window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+
+    const handleSectionClick = (event, sectionId) => {
+        if (!onNavigateSection || !shouldHandleClientNavigation(event)) return
+        event.preventDefault()
+        onNavigateSection(sectionId)
     }
 
     return (
@@ -16,14 +25,14 @@ const Footer = () => {
                 <div className="footer-content">
                     <div className="footer-brand">
                         <h3>UGI SUGIMAN R</h3>
-                        <p>Software & AI Engineer based in Indonesia.</p>
+                        <p>{t('footer.tagline')}</p>
                     </div>
 
                     <div className="footer-links">
-                        <a href="#hero">Home</a>
-                        <a href="#about">About</a>
-                        <a href="#projects">Projects</a>
-                        <a href="#contact">Contact</a>
+                        <a href="#hero" onClick={(e) => handleSectionClick(e, 'hero')}>{t('footer.home')}</a>
+                        <a href="#about" onClick={(e) => handleSectionClick(e, 'about')}>{t('footer.about')}</a>
+                        <a href="#projects" onClick={(e) => handleSectionClick(e, 'projects')}>{t('footer.projects')}</a>
+                        <a href="#contact" onClick={(e) => handleSectionClick(e, 'contact')}>{t('footer.contact')}</a>
                     </div>
 
                     <div className="footer-socials">
@@ -56,10 +65,10 @@ const Footer = () => {
 
                 <div className="footer-bottom">
                     <p className="mono">
-                        © {currentYear} UGI SUGIMAN R. ALL RIGHTS RESERVED.
+                        {t('footer.rights', { year: currentYear })}
                     </p>
                     <p className="made-with">
-                        Made with <FaHeart className="heart" /> in Indonesia
+                        {t('footer.madeWithPrefix')} <FaHeart className="heart" /> {t('footer.madeWithSuffix')}
                     </p>
                 </div>
             </div>

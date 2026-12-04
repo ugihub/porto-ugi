@@ -4,8 +4,9 @@ A React and Vite portfolio focused on curated AI engineering case studies, inclu
 
 ## Features
 
-- Curated AI Systems, Tools and Systems, and Credentials views
-- Applied AI Lab for deterministic tool-call, retrieval, reliability, and token-cost demonstrations
+- Curated AI Systems, Tools and Systems, Credentials, and AI Skills Hub (with `/skills/:slug` detail guides)
+- EN / ID multi-language switcher persisted in `localStorage`
+- Groq-powered (`qwen/qwen3.8-27b`) AI assistant with deterministic bilingual fallback
 - Static case-study content with no GitHub or Hugging Face runtime fetch
 - Public links rendered only for approved public projects
 - Redux Toolkit state for the active portfolio view and project details modal
@@ -39,14 +40,11 @@ Copy `.env.example` to `.env` and configure only the services you use:
 ```bash
 VITE_SUPABASE_URL=https://your-project.supabase.co
 VITE_SUPABASE_ANON_KEY=your-anon-key
-MISTRAL_API_KEY=your-server-only-mistral-key
-ENABLE_WAREHOUSEFLOW_LIVE_DEMO=false
-VITE_ENABLE_WAREHOUSEFLOW_LIVE_DEMO=false
+GROQ_API_KEY=your-server-only-groq-key
+GROQ_MODEL=qwen/qwen3.8-27b
 ```
 
-`MISTRAL_API_KEY` must stay server-side. Do not prefix it with `VITE_`, do not commit `.env`, and do not call `api.mistral.ai` from browser code.
-
-The AI Lab is local-first. Its default demonstrations never call an LLM. The optional WarehouseFlow live demo is disabled unless both `ENABLE_WAREHOUSEFLOW_LIVE_DEMO` and `VITE_ENABLE_WAREHOUSEFLOW_LIVE_DEMO` equal `true`; it is rate-limited and uses the server-side Mistral key. Token costs use an editable USD-to-IDR exchange rate and dated, local pricing snapshots linked to each provider's official source.
+`GROQ_API_KEY` must stay server-side. Do not prefix it with `VITE_`, do not commit `.env`, and do not call `api.groq.com` from browser code. If `GROQ_API_KEY` is unset or the provider is unavailable, `/api/chat` serves a deterministic bilingual fallback from portfolio context.
 
 ## Content
 

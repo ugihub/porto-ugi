@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseActions } from '../src/features/chatbot/actions.js'
 
-test('chatbot action parser removes supported lab action tags from visible text', () => {
-  const result = parseActions('Open the lab. [ACTION:navigate:playground] [ACTION:ptab:estimator]')
-  assert.equal(result.cleanText, 'Open the lab.')
+test('chatbot action parser extracts navigate and hyphenated skill action tags', () => {
+  const result = parseActions('Open the DJ skill guide. [ACTION:navigate:playground] [ACTION:skill:vscode-lyric-dj-studio]')
+  assert.equal(result.cleanText, 'Open the DJ skill guide.')
   assert.deepEqual(result.actions, [
     { type: 'navigate', target: 'playground' },
-    { type: 'ptab', target: 'estimator' }
+    { type: 'skill', target: 'vscode-lyric-dj-studio' }
   ])
 })

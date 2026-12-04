@@ -3,11 +3,15 @@ import { motion, useInView, useMotionValue, useSpring, useTransform } from 'fram
 import { FaDownload } from 'react-icons/fa'
 import { HiArrowRight } from 'react-icons/hi'
 import { portfolioPositioning } from '../../data/portfolioContent.js'
+import { localizePositioning } from '../../features/language/i18nUtils.js'
+import { useI18n } from '../../features/language/useI18n.js'
 import './About.css'
 
 const About = () => {
     const sectionRef = useRef(null)
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 })
+    const { locale, t } = useI18n()
+    const positioning = localizePositioning(portfolioPositioning, locale)
 
     // 3D Tilt Effect
     const x = useMotionValue(0)
@@ -87,12 +91,12 @@ const About = () => {
 
                                 <div className="card-details">
                                     <div className="card-name">
-                                        <span className="label">NAME</span>
+                                        <span className="label">{t('about.nameLabel')}</span>
                                         <h3>UGI SUGIMAN R</h3>
                                     </div>
                                     <div className="card-role">
-                                        <span className="label">ROLE</span>
-                                        <p>SOFTWARE & AI ENGINEER</p>
+                                        <span className="label">{t('about.roleLabel')}</span>
+                                        <p>{t('about.cardRole')}</p>
                                     </div>
                                 </div>
 
@@ -114,21 +118,20 @@ const About = () => {
                         animate={isInView ? { opacity: 1, x: 0 } : {}}
                         transition={{ duration: 0.8, delay: 0.2 }}
                     >
-                        <span className="section-tag">About Me</span>
+                        <span className="section-tag">{t('about.sectionTag')}</span>
 
                         <h2 className="about-title">
-                            STUDENT<span className="dot">.</span><br />
-                            <span className="text-stroke">DEVELOPER</span><span className="dot">.</span><br />
-                            <span className="text-gradient">AI ENGINEER</span><span className="dot">.</span>
+                            {t('about.titleWord1')}<span className="dot">.</span><br />
+                            <span className="text-stroke">{t('about.titleWord2')}</span><span className="dot">.</span><br />
+                            <span className="text-gradient">{t('about.titleWord3')}</span><span className="dot">.</span>
                         </h2>
 
                         <div className="about-bio">
                             <p>
-                                {portfolioPositioning.about}
+                                {positioning.about}
                             </p>
                             <p>
-                                I study at <strong>University of Logistics and International Business</strong>,
-                                applying that domain context to practical AI systems.
+                                {t('about.universityPrefix')} <strong>{t('about.universityName')}</strong>{t('about.universitySuffix')}
                             </p>
                         </div>
 
@@ -143,7 +146,7 @@ const About = () => {
                                 whileTap={{ scale: 0.95 }}
                                 data-magnetic
                             >
-                                <FaDownload /> Download CV
+                                <FaDownload /> {t('about.downloadCv')}
                             </motion.a>
                             <motion.a
                                 href="#contact"
@@ -152,7 +155,7 @@ const About = () => {
                                 whileTap={{ scale: 0.95 }}
                                 data-magnetic
                             >
-                                Contact Me <HiArrowRight />
+                                {t('about.contactMe')} <HiArrowRight />
                             </motion.a>
                         </div>
                     </motion.div>

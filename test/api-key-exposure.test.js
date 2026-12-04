@@ -14,21 +14,22 @@ const readJavaScriptFiles = (directory) => readdirSync(directory, { withFileType
     return entry.name.endsWith('.js') ? [readFileSync(filePath, 'utf8')] : []
   })
 
-test('production browser bundle keeps the Mistral key server-side', () => {
+test('production browser bundle keeps the Groq key server-side', () => {
   const browserOnlySecret = 'browser-test-only-secret'
 
   execFileSync(process.execPath, [path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'), 'build'], {
     cwd: root,
     env: {
       ...process.env,
-      VITE_MISTRAL_API_KEY: browserOnlySecret,
-      VITE_ENABLE_WAREHOUSEFLOW_LIVE_DEMO: 'true'
+      VITE_GROQ_API_KEY: browserOnlySecret
     },
     stdio: 'pipe'
   })
 
   const bundle = readJavaScriptFiles(path.join(root, 'dist')).join('\n')
   assert.doesNotMatch(bundle, new RegExp(browserOnlySecret))
+  assert.doesNotMatch(bundle, /api\.groq\.com/)
   assert.doesNotMatch(bundle, /api\.mistral\.ai/)
-  assert.match(bundle, /api\/lab\/warehouseflow/)
+  assert.doesNotMatch(bundle, /api\/lab\/warehouseflow/)
+  assert.match(bundle, /\/api\/chat/)
 })

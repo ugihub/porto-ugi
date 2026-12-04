@@ -10,6 +10,7 @@ import {
   FaShieldAlt
 } from 'react-icons/fa'
 import { FiArrowRight, FiArrowUpRight, FiHelpCircle, FiMapPin } from 'react-icons/fi'
+import { useI18n } from '../../features/language/useI18n.js'
 
 /* --------------------------------------------------------------------------
    Bento Shared Primitives
@@ -40,6 +41,7 @@ const BadgeDisc = ({ icon: Icon = FaAward, text = 'SHIP', tone = 'dark' }) => {
 }
 
 const InfoPopover = ({ explanation, accent = 'cyan', tone = 'dark' }) => {
+  const { t } = useI18n()
   const [isOpen, setIsOpen] = useState(false)
   const timeoutRef = useRef(null)
   const popoverRef = useRef(null)
@@ -86,7 +88,7 @@ const InfoPopover = ({ explanation, accent = 'cyan', tone = 'dark' }) => {
     >
       <button
         aria-expanded={isOpen}
-        aria-label={`Details about ${explanation.title}`}
+        aria-label={`${t('projects.bentoDetailsPrefix')} ${explanation.title}`}
         className={`bento-info-trigger bento-info-trigger--${tone} ${isOpen ? 'active' : ''}`}
         onClick={() => setIsOpen((prev) => !prev)}
         type="button"

@@ -4,10 +4,12 @@ import reactHooks from 'eslint-plugin-react-hooks'
 
 const browserGlobals = {
     atob: 'readonly',
+    Blob: 'readonly',
     clearTimeout: 'readonly',
     clearInterval: 'readonly',
     console: 'readonly',
     document: 'readonly',
+    Event: 'readonly',
     fetch: 'readonly',
     FormData: 'readonly',
     IntersectionObserver: 'readonly',

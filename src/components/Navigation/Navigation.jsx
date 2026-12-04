@@ -1,44 +1,77 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { FaBars, FaTimes, FaPalette } from 'react-icons/fa'
+import { useDispatch } from 'react-redux'
+import { setLocale } from '../../features/language/languageSlice'
+import { useI18n } from '../../features/language/useI18n'
 import './Navigation.css'
 
-const Navigation = ({ onOpenCustomizer }) => {
+const NAV_LINK_KEYS = [
+    { id: 'hero', labelKey: 'nav.home' },
+    { id: 'about', labelKey: 'nav.about' },
+    { id: 'projects', labelKey: 'nav.projects' },
+    { id: 'playground', labelKey: 'nav.skills' },
+    { id: 'contact', labelKey: 'nav.contact' }
+]
+
+const LanguageSwitcher = ({ locale, label, onSelect, className = '' }) => (
+    <div aria-label={label} className={`lang-switcher ${className}`.trim()} role="group">
+        {['en', 'id'].map((code) => (
+            <button
+                aria-pressed={locale === code}
+                className={`lang-btn mono ${locale === code ? 'active' : ''}`}
+                key={code}
+                onClick={() => onSelect(code)}
+                type="button"
+            >
+                {code.toUpperCase()}
+            </button>
+        ))}
+    </div>
+)
+
+const Navigation = ({ onOpenCustomizer, onNavigateSection, isDetailPage = false }) => {
     const [isScrolled, setIsScrolled] = useState(false)
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
     const [activeSection, setActiveSection] = useState('hero')
-
-    const navLinks = [
-        { id: 'hero', label: 'Home' },
-        { id: 'about', label: 'About' },
-        { id: 'projects', label: 'AI Systems' },
-{ id: 'playground', label: 'AI Lab' },
-        { id: 'contact', label: 'Contact' }
-    ]
+    const dispatch = useDispatch()
+    const { locale, t } = useI18n()
 
     useEffect(() => {
         const handleScroll = () => {
             setIsScrolled(window.scrollY > 50)
+            if (isDetailPage) return
 
-            const sections = navLinks.map(link => document.getElementById(link.id))
+            const sections = NAV_LINK_KEYS.map(link => document.getElementById(link.id))
             const scrollPosition = window.scrollY + window.innerHeight / 3
 
             for (let i = sections.length - 1; i >= 0; i--) {
                 const section = sections[i]
                 if (section && section.offsetTop <= scrollPosition) {
-                    setActiveSection(navLinks[i].id)
+                    setActiveSection(NAV_LINK_KEYS[i].id)
                     break
                 }
             }
         }
 
+        handleScroll()
         window.addEventListener('scroll', handleScroll)
         return () => window.removeEventListener('scroll', handleScroll)
-    }, [])
+    }, [isDetailPage])
+
+    const effectiveActiveSection = isDetailPage ? 'playground' : activeSection
 
     const scrollToSection = (id) => {
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+        if (onNavigateSection) {
+            onNavigateSection(id)
+        } else {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
+        }
         setIsMobileMenuOpen(false)
+    }
+
+    const handleChangeLocale = (nextLocale) => {
+        dispatch(setLocale(nextLocale))
     }
 
     return (
@@ -59,23 +92,29 @@ const Navigation = ({ onOpenCustomizer }) => {
 
                     {/* Desktop Nav */}
                     <div className="nav-links-desktop">
-                        {navLinks.map((link, index) => (
+                        {NAV_LINK_KEYS.map((link, index) => (
                             <motion.button
                                 key={link.id}
-                                className={`nav-link ${activeSection === link.id ? 'active' : ''}`}
+                                className={`nav-link ${effectiveActiveSection === link.id ? 'active' : ''}`}
                                 onClick={() => scrollToSection(link.id)}
                                 initial={{ opacity: 0, y: -20 }}
                                 animate={{ opacity: 1, y: 0 }}
                                 transition={{ delay: 0.1 + index * 0.05, duration: 0.5 }}
                             >
                                 <span className="link-number mono">0{index + 1}</span>
-                                <span className="link-text">{link.label}</span>
+                                <span className="link-text">{t(link.labelKey)}</span>
                             </motion.button>
                         ))}
                     </div>
 
                     {/* Actions */}
                     <div className="nav-actions">
+                        <LanguageSwitcher
+                            label={t('nav.langSwitchLabel')}
+                            locale={locale}
+                            onSelect={handleChangeLocale}
+                        />
+
                         <motion.button
                             className="customize-btn"
                             onClick={onOpenCustomizer}
@@ -95,7 +134,7 @@ const Navigation = ({ onOpenCustomizer }) => {
                             whileTap={{ scale: 0.98 }}
                             data-magnetic
                         >
-                            RESUME
+                            {t('nav.resume')}
                         </motion.a>
 
                         <motion.button
@@ -120,19 +159,28 @@ const Navigation = ({ onOpenCustomizer }) => {
                         transition={{ duration: 0.4, ease: [0.7, 0, 0.3, 1] }}
                     >
                         <div className="mobile-menu-content">
-                            {navLinks.map((link, index) => (
+                            {NAV_LINK_KEYS.map((link, index) => (
                                 <motion.button
                                     key={link.id}
-                                    className={`mobile-nav-link ${activeSection === link.id ? 'active' : ''}`}
+                                    className={`mobile-nav-link ${effectiveActiveSection === link.id ? 'active' : ''}`}
                                     onClick={() => scrollToSection(link.id)}
                                     initial={{ opacity: 0, x: 50 }}
                                     animate={{ opacity: 1, x: 0 }}
                                     transition={{ delay: 0.1 + index * 0.08 }}
                                 >
                                     <span className="link-number mono">0{index + 1}</span>
-                                    <span className="link-label">{link.label}</span>
+                                    <span className="link-label">{t(link.labelKey)}</span>
                                 </motion.button>
                             ))}
+
+                            <div className="mobile-lang-row">
+                                <LanguageSwitcher
+                                    className="lang-switcher--mobile"
+                                    label={t('nav.langSwitchLabel')}
+                                    locale={locale}
+                                    onSelect={handleChangeLocale}
+                                />
+                            </div>
                         </div>
                     </motion.div>
                 )}

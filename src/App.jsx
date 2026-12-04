@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
+import { useDispatch, useSelector } from 'react-redux'
 
 // Components
 import CustomCursor from './components/CustomCursor'
@@ -14,15 +15,68 @@ import Hero from './sections/Hero'
 import About from './sections/About'
 import Projects from './sections/Projects'
 import Playground from './sections/Playground/Playground'
+import SkillDetailPage from './sections/Playground/SkillDetailPage'
 import Contact from './sections/Contact'
 
-// Hooks
+// Hooks & Routing
 import { useTheme } from './contexts/ThemeContext'
+import { LANGUAGE_STORAGE_KEY } from './features/language/languageSlice'
+import { buildSkillPath, parseSkillSlugFromPath } from './features/skills/skillRouter'
+import { clearActiveSkill, setActiveSkillSlug } from './features/skills/skillsSlice'
 
 function App() {
     const [isLoading, setIsLoading] = useState(true)
     const [isCustomizerOpen, setIsCustomizerOpen] = useState(false)
-    const { theme } = useTheme()
+    useTheme()
+    const dispatch = useDispatch()
+    const activeSkillSlug = useSelector((state) => state.skills.activeSkillSlug)
+    const locale = useSelector((state) => state.language.locale)
+
+    useEffect(() => {
+        document.documentElement.lang = locale
+        try {
+            localStorage.setItem(LANGUAGE_STORAGE_KEY, locale)
+        } catch {
+            // Ignore storage write failures in restricted environments.
+        }
+    }, [locale])
+
+    useEffect(() => {
+        const syncFromLocation = () => {
+            const slug = parseSkillSlugFromPath(window.location.pathname)
+            if (slug) {
+                dispatch(setActiveSkillSlug(slug))
+            } else {
+                dispatch(clearActiveSkill())
+            }
+        }
+
+        syncFromLocation()
+        window.addEventListener('popstate', syncFromLocation)
+        return () => window.removeEventListener('popstate', syncFromLocation)
+    }, [dispatch])
+
+    const navigateToSkill = useCallback((slug) => {
+        const targetPath = buildSkillPath(slug)
+        if (window.location.pathname !== targetPath) {
+            window.history.pushState({ skillSlug: slug }, '', targetPath)
+        }
+        dispatch(setActiveSkillSlug(slug))
+        window.scrollTo({ top: 0, behavior: 'auto' })
+    }, [dispatch])
+
+    const navigateHome = useCallback((sectionId = 'playground') => {
+        if (activeSkillSlug !== null || parseSkillSlugFromPath(window.location.pathname)) {
+            window.history.pushState({}, '', '/')
+            dispatch(clearActiveSkill())
+            requestAnimationFrame(() => {
+                document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
+            })
+            return
+        }
+
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' })
+    }, [activeSkillSlug, dispatch])
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -110,7 +164,11 @@ function App() {
             <ParticleBackground />
 
             {/* Navigation */}
-            <Navigation onOpenCustomizer={() => setIsCustomizerOpen(true)} />
+            <Navigation
+                isDetailPage={Boolean(activeSkillSlug)}
+                onNavigateSection={navigateHome}
+                onOpenCustomizer={() => setIsCustomizerOpen(true)}
+            />
 
             {/* Theme Customizer */}
             <ThemeCustomizer
@@ -120,15 +178,25 @@ function App() {
 
             {/* Main Content */}
             <main>
-                <Hero />
-                <About />
-                <Projects />
-                <Playground />
-                <Contact />
+                {activeSkillSlug ? (
+                    <SkillDetailPage
+                        onBack={() => navigateHome('playground')}
+                        onSelectSkill={navigateToSkill}
+                        slug={activeSkillSlug}
+                    />
+                ) : (
+                    <>
+                        <Hero />
+                        <About />
+                        <Projects />
+                        <Playground onOpenSkill={navigateToSkill} />
+                        <Contact />
+                    </>
+                )}
             </main>
 
             {/* Footer */}
-            <Footer />
+            <Footer onNavigateSection={navigateHome} />
 
             {/* AI Chatbot */}
             <AIChatbot />

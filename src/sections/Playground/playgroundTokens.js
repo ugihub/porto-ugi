@@ -13,30 +13,7 @@ export const MOTION_PRESETS = {
     type: 'spring',
     stiffness: 300,
     damping: 30
-  },
-  packet: {
-    type: 'spring',
-    stiffness: 90,
-    damping: 20,
-    mass: 0.8
-  },
-  bar: {
-    type: 'spring',
-    stiffness: 120,
-    damping: 20
   }
-}
-
-export const STATUS_LABELS = {
-  idle: 'Idle',
-  running: 'Running',
-  completed: 'Completed',
-  failed: 'Failed',
-  pending: 'Pending',
-  active: 'Active',
-  passed: 'Passed',
-  blocked: 'Blocked',
-  evidence_required: 'Evidence required'
 }
 
 export const BREAKPOINTS = {

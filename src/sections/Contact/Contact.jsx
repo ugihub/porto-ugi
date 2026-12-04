@@ -2,12 +2,14 @@ import { useState, useRef } from 'react'
 import { motion, useInView, useScroll, useTransform } from 'framer-motion'
 import { FaEnvelope, FaGithub, FaLinkedin, FaPaperPlane, FaCheck, FaInstagram } from 'react-icons/fa'
 import emailjs from '@emailjs/browser'
+import { useI18n } from '../../features/language/useI18n.js'
 import './Contact.css'
 
 const Contact = () => {
     const sectionRef = useRef(null)
     const formRef = useRef()
     const isInView = useInView(sectionRef, { once: true, amount: 0.2 })
+    const { t } = useI18n()
 
     const { scrollYProgress } = useScroll({
         target: sectionRef,
@@ -47,7 +49,7 @@ const Contact = () => {
             }, (error) => {
                 console.log(error.text)
                 setIsSubmitting(false)
-                setError('Failed to send message. Please try again.')
+                setError(t('contact.sendError'))
             })
     }
 
@@ -103,23 +105,22 @@ const Contact = () => {
                             animate={isInView ? { opacity: 1, x: 0 } : {}}
                             transition={{ delay: 0.2 }}
                         >
-                            Contact
+                            {t('contact.sectionTag')}
                         </motion.span>
                         <motion.h2
                             initial={{ opacity: 0, y: 40 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{ delay: 0.3, duration: 0.8 }}
                         >
-                            LET'S WORK<br />
-                            <span className="text-gradient">TOGETHER</span>
+                            {t('contact.titleLine1')}<br />
+                            <span className="text-gradient">{t('contact.titleLine2')}</span>
                         </motion.h2>
 
                         <motion.p
                             className="contact-description"
                             variants={fadeInUp}
                         >
-                            Have a project in mind or want to collaborate? I'm always open
-                            to discussing new opportunities and ideas.
+                            {t('contact.description')}
                         </motion.p>
 
                         <motion.div className="contact-links" variants={fadeInUp}>
@@ -134,7 +135,7 @@ const Contact = () => {
                         </motion.div>
 
                         <motion.div className="contact-socials" variants={fadeInUp}>
-                            <span className="mono">FOLLOW ME</span>
+                            <span className="mono">{t('contact.followMe')}</span>
                             <div className="social-line"></div>
                             <div className="social-icons">
                                 <motion.a
@@ -183,13 +184,19 @@ const Contact = () => {
                                 animate={isInView ? { opacity: 1, y: 0 } : {}}
                                 transition={{ delay: 0.4 + index * 0.1, duration: 0.6 }}
                             >
-                                <label className="mono">{field.toUpperCase()}</label>
+                                <label className="mono">
+                                    {field === 'name'
+                                        ? t('contact.labelName')
+                                        : field === 'email'
+                                            ? t('contact.labelEmail')
+                                            : t('contact.labelMessage')}
+                                </label>
                                 {field === 'message' ? (
                                     <motion.textarea
                                         name={field}
                                         value={formData[field]}
                                         onChange={handleChange}
-                                        placeholder={field === 'name' ? 'Your name' : field === 'email' ? 'your@email.com' : 'Tell me about your project...'}
+                                        placeholder={t('contact.placeholderMessage')}
                                         rows="5"
                                         required
                                         whileFocus={{ borderColor: 'var(--color-primary)', boxShadow: '0 0 0 3px rgba(255, 61, 0, 0.1)' }}
@@ -200,7 +207,7 @@ const Contact = () => {
                                         name={field}
                                         value={formData[field]}
                                         onChange={handleChange}
-                                        placeholder={field === 'name' ? 'Your name' : 'your@email.com'}
+                                        placeholder={field === 'name' ? t('contact.placeholderName') : t('contact.placeholderEmail')}
                                         required
                                         whileFocus={{ borderColor: 'var(--color-primary)', boxShadow: '0 0 0 3px rgba(255, 61, 0, 0.1)' }}
                                     />
@@ -223,11 +230,11 @@ const Contact = () => {
                             whileTap={{ scale: 0.98 }}
                         >
                             {isSubmitted ? (
-                                <><FaCheck /> MESSAGE SENT</>
+                                <><FaCheck /> {t('contact.sent')}</>
                             ) : isSubmitting ? (
-                                <><span className="spinner"></span> SENDING...</>
+                                <><span className="spinner"></span> {t('contact.sending')}</>
                             ) : (
-                                <>SEND MESSAGE <FaPaperPlane /></>
+                                <>{t('contact.send')} <FaPaperPlane /></>
                             )}
                         </motion.button>
                     </motion.form>

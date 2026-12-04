@@ -3,16 +3,22 @@ import { AnimatePresence, motion, useInView } from 'framer-motion'
 import { FaCertificate, FaExternalLinkAlt } from 'react-icons/fa'
 import { useDispatch, useSelector } from 'react-redux'
 import { featuredProjects, toolGroups, verifiedCredentials } from '../../data/portfolioContent.js'
+import {
+  localizeCredential,
+  localizeProject,
+  localizeToolGroup
+} from '../../features/language/i18nUtils.js'
+import { useI18n } from '../../features/language/useI18n.js'
 import { clearSelectedProject, selectProject, setActiveTab } from '../../features/portfolio/portfolioSlice.js'
 import ProjectCard from './ProjectCard.jsx'
 import ProjectModal from './ProjectModal.jsx'
 import ToolGroupCard from './ToolGroupCard.jsx'
 import './Projects.css'
 
-const tabs = [
-  { id: 'ai', label: 'AI SYSTEMS' },
-  { id: 'tools', label: 'TOOLS & SYSTEMS' },
-  { id: 'credentials', label: 'CREDENTIALS' }
+const TAB_KEYS = [
+  { id: 'ai', labelKey: 'projects.tabAi' },
+  { id: 'tools', labelKey: 'projects.tabTools' },
+  { id: 'credentials', labelKey: 'projects.tabCredentials' }
 ]
 
 const Projects = () => {
@@ -20,7 +26,12 @@ const Projects = () => {
   const isInView = useInView(sectionRef, { once: true, amount: 0.1 })
   const dispatch = useDispatch()
   const { activeTab, selectedProjectId } = useSelector((state) => state.portfolio)
-  const selectedProject = featuredProjects.find((project) => project.id === selectedProjectId)
+  const { locale, t } = useI18n()
+
+  const localizedProjects = featuredProjects.map((project) => localizeProject(project, locale))
+  const localizedTools = toolGroups.map((group) => localizeToolGroup(group, locale))
+  const localizedCredentials = verifiedCredentials.map((cred) => localizeCredential(cred, locale))
+  const selectedProject = localizedProjects.find((project) => project.id === selectedProjectId)
 
   return (
     <section className="projects section" id="projects" ref={sectionRef}>
@@ -36,10 +47,10 @@ const Projects = () => {
           transition={{ duration: 0.8 }}
         >
           <div className="header-left">
-            <span className="section-tag">Portfolio</span>
+            <span className="section-tag">{t('projects.sectionTag')}</span>
             <h2 className="projects-title">
-              <span className="title-row-white">AI</span>
-              <span className="title-row-gradient text-gradient">SYSTEMS</span>
+              <span className="title-row-white">{t('projects.titleWhite')}</span>
+              <span className="title-row-gradient text-gradient">{t('projects.titleGradient')}</span>
             </h2>
           </div>
 
@@ -50,16 +61,17 @@ const Projects = () => {
           </div>
 
           <div aria-label="Portfolio categories" className="tab-toggle" role="tablist">
-            {tabs.map((tab) => (
+            {TAB_KEYS.map((tab) => (
               <button
                 aria-selected={activeTab === tab.id}
                 className={`tab-btn ${activeTab === tab.id ? 'active' : ''}`}
+                data-tab-id={tab.id}
                 key={tab.id}
                 onClick={() => dispatch(setActiveTab(tab.id))}
                 role="tab"
                 type="button"
               >
-                <span className="mono">{tab.label}</span>
+                <span className="mono">{t(tab.labelKey)}</span>
               </button>
             ))}
           </div>
@@ -75,7 +87,7 @@ const Projects = () => {
                 initial={{ opacity: 0, y: 20 }}
                 key="ai"
               >
-                {featuredProjects.map((project) => (
+                {localizedProjects.map((project) => (
                   <ProjectCard
                     key={project.id}
                     onSelect={(id) => dispatch(selectProject(id))}
@@ -95,7 +107,7 @@ const Projects = () => {
               >
                 {/* 5-Card Bento Grid */}
                 <div className="bento-grid">
-                  {toolGroups.map((group, index) => (
+                  {localizedTools.map((group, index) => (
                     <ToolGroupCard group={group} index={index} key={group.id} />
                   ))}
                 </div>
@@ -110,11 +122,11 @@ const Projects = () => {
                 initial={{ opacity: 0, y: 20 }}
                 key="credentials"
               >
-                {verifiedCredentials.map((credential) => (
+                {localizedCredentials.map((credential) => (
                   <a
                     className="credential-card"
                     href={credential.credentialUrl}
-                    key={credential.id}
+                    key={credential.credentialUrl}
                     rel="noreferrer"
                     target="_blank"
                   >
@@ -133,7 +145,7 @@ const Projects = () => {
                       </div>
                       <p className="credential-desc">{credential.description}</p>
                       <em className="credential-link-cta">
-                        View credential <FaExternalLinkAlt />
+                        {t('projects.viewCredential')} <FaExternalLinkAlt />
                       </em>
                     </div>
                   </a>

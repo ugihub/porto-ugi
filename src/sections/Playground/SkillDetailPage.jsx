@@ -199,85 +199,125 @@ const SkillDetailPage = ({ slug, onBack, onSelectSkill }) => {
 
           <motion.header
             animate={{ opacity: 1, y: 0 }}
-            className="skill-detail-header"
+            className={`skill-detail-header ${skill.demoMedia?.src ? 'has-demo' : ''}`}
             initial={{ opacity: 0, y: 16 }}
             transition={MOTION_PRESETS.card}
           >
-            <div className="skill-card-top">
-              <span className="skill-category-badge mono">
-                {categoryLabels[skill.category] || skill.category}
-              </span>
-              {skill.featured && (
-                <span className="skill-featured-badge mono">
-                  <FiStar aria-hidden="true" />
-                  <span>{t('skills.featuredBadge')}</span>
+            <div className="skill-detail-main">
+              <div className="skill-card-top">
+                <span className="skill-category-badge mono">
+                  {categoryLabels[skill.category] || skill.category}
                 </span>
-              )}
-              <span className="skill-version-badge mono">v{skill.version}</span>
-            </div>
-
-            <h1 className="skill-detail-title">{skill.title}</h1>
-            <p className="skill-detail-tagline">{skill.tagline}</p>
-
-            <div className="skill-meta-grid">
-              <div className="skill-meta-card">
-                <span className="meta-label mono">{t('skills.metaInstallPath')}</span>
-                <code className="meta-value mono">{skill.installPath}</code>
+                {skill.featured && (
+                  <span className="skill-featured-badge mono">
+                    <FiStar aria-hidden="true" />
+                    <span>{t('skills.featuredBadge')}</span>
+                  </span>
+                )}
+                <span className="skill-version-badge mono">v{skill.version}</span>
               </div>
-              <div className="skill-meta-card">
-                <span className="meta-label mono">{t('skills.metaTrigger')}</span>
-                <code className="meta-value mono">{skill.trigger}</code>
-              </div>
-              <div className="skill-meta-card">
-                <span className="meta-label mono">{t('skills.metaCompatible')}</span>
-                <div className="skill-agent-chips">
-                  {skill.compatibleWith.map((agent) => (
-                    <span className="skill-agent-chip mono" key={agent}>{agent}</span>
-                  ))}
+
+              <h1 className="skill-detail-title">{skill.title}</h1>
+              <p className="skill-detail-tagline">{skill.tagline}</p>
+
+              <div className="skill-meta-grid">
+                <div className="skill-meta-card">
+                  <span className="meta-label mono">{t('skills.metaInstallPath')}</span>
+                  <code className="meta-value mono">{skill.installPath}</code>
+                </div>
+                <div className="skill-meta-card">
+                  <span className="meta-label mono">{t('skills.metaTrigger')}</span>
+                  <code className="meta-value mono">{skill.trigger}</code>
+                </div>
+                <div className="skill-meta-card">
+                  <span className="meta-label mono">{t('skills.metaCompatible')}</span>
+                  <div className="skill-agent-chips">
+                    {skill.compatibleWith.map((agent) => (
+                      <span className="skill-agent-chip mono" key={agent}>{agent}</span>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="skill-detail-actions">
-              <button
-                className={`skill-primary-btn mono ${heroCopyStatus === 'copied' ? 'is-copied' : ''}`}
-                onClick={handleCopySkillMarkdown}
-                type="button"
-              >
-                {heroCopyStatus === 'copied' ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
-                <span>
-                  {heroCopyStatus === 'copied'
-                    ? t('skills.copiedSkillMd')
-                    : heroCopyStatus === 'error'
-                      ? t('skills.copyFailed')
-                      : t('skills.copySkillMd')}
-                </span>
-              </button>
-
-              <button
-                className="skill-secondary-btn mono"
-                onClick={handleDownloadMarkdown}
-                type="button"
-              >
-                <FiDownload aria-hidden="true" />
-                <span>{t('skills.downloadFile', { filename: downloadFilename })}</span>
-              </button>
-
-              <CopySnippetButton label={t('skills.copyInstallSnippet')} text={installSnippet} />
-
-              {skill.references?.map((ref) => (
-                <a
-                  className="skill-ref-link mono"
-                  href={ref.url}
-                  key={ref.url}
-                  rel="noreferrer noopener"
-                  target="_blank"
+              <div className="skill-detail-actions">
+                <button
+                  className={`skill-primary-btn mono ${heroCopyStatus === 'copied' ? 'is-copied' : ''}`}
+                  onClick={handleCopySkillMarkdown}
+                  type="button"
                 >
-                  <span>{ref.label}</span>
-                  <FiExternalLink aria-hidden="true" />
-                </a>
-              ))}
+                  {heroCopyStatus === 'copied' ? <FiCheck aria-hidden="true" /> : <FiCopy aria-hidden="true" />}
+                  <span>
+                    {heroCopyStatus === 'copied'
+                      ? t('skills.copiedSkillMd')
+                      : heroCopyStatus === 'error'
+                        ? t('skills.copyFailed')
+                        : t('skills.copySkillMd')}
+                  </span>
+                </button>
+
+                <button
+                  className="skill-secondary-btn mono"
+                  onClick={handleDownloadMarkdown}
+                  type="button"
+                >
+                  <FiDownload aria-hidden="true" />
+                  <span>{t('skills.downloadFile', { filename: downloadFilename })}</span>
+                </button>
+
+                <CopySnippetButton label={t('skills.copyInstallSnippet')} text={installSnippet} />
+
+                {skill.references?.map((ref) => (
+                  <a
+                    className="skill-ref-link mono"
+                    href={ref.url}
+                    key={ref.url}
+                    rel="noreferrer noopener"
+                    target="_blank"
+                  >
+                    <span>{ref.label}</span>
+                    <FiExternalLink aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
             </div>
+
+            {skill.demoMedia?.src && (
+              <aside aria-label={t('skills.demoShowcaseHeading')} className="skill-detail-media">
+                <div className="skill-demo-media-head">
+                  <span className="skill-demo-badge mono">
+                    {skill.demoMedia.badge || t('skills.demoPreviewLabel')}
+                  </span>
+                  <span className="skill-demo-heading mono">
+                    {t('skills.demoShowcaseHeading')}
+                  </span>
+                </div>
+
+                <div className="skill-demo-frame">
+                  <img
+                    alt={skill.demoMedia.alt}
+                    className={`skill-demo-img ${skill.demoMedia.pixelated ? 'is-pixelated' : ''}`}
+                    decoding="async"
+                    loading="eager"
+                    src={skill.demoMedia.src}
+                  />
+                </div>
+
+                {skill.demoMedia.caption && (
+                  <p className="skill-demo-caption">{skill.demoMedia.caption}</p>
+                )}
+
+                {skill.demoMedia.specs?.length > 0 && (
+                  <div className="skill-demo-specs">
+                    {skill.demoMedia.specs.map((spec) => (
+                      <div className="skill-demo-spec-item mono" key={spec.label}>
+                        <span className="demo-spec-label">{spec.label}</span>
+                        <span className="demo-spec-value">{spec.value}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </aside>
+            )}
           </motion.header>
 
           <div

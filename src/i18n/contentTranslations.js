@@ -252,6 +252,30 @@ export const skillTranslations = {
         ]
       }
     },
+    'ps1-low-poly-video': {
+      webChatGuide: {
+        platforms: ['Gemini (Task Feature — Pro Account)', 'ChatGPT Web', 'Claude Web'],
+        geminiProNote:
+          'For Gemini on the web, use a Gemini Pro account and enable the Task feature so "PS1 Low-Poly 3D Explainer Video Studio" drafts your spoken script, single-file Three.js PS1 scene HTML, and QA checklist step-by-step. Running TTS/faster-whisper alignment and headless Chromium + FFmpeg rendering still executes locally.',
+        steps: [
+          {
+            step: 1,
+            title: 'Copy or Download ps1-low-poly-video-SKILL.md',
+            description: 'Click "Copy SKILL.md" or "Download .md" in the header above so the complete PS1 Three.js specification is ready to attach to your web chat session.'
+          },
+          {
+            step: 2,
+            title: 'Gemini Pro Account: Enable Task Feature (or Project Context on Other Web AI)',
+            description: 'On Gemini web (Pro account), open a Task session and paste or attach SKILL.md to lock all PS1 shaders, 270x480 resolution, Bayer dithering, and animation math rules.'
+          },
+          {
+            step: 3,
+            title: 'Paste Starter Prompt & Export Locally',
+            description: 'Copy the "Web Chat Starter Prompt" below with your topic and mode (Cutaway or 3D Diorama), review the generated contact-sheet checks, then render via Chromium + FFmpeg locally.'
+          }
+        ]
+      }
+    },
     'prompt-guardrails': {
       webChatGuide: {
         platforms: ['Gemini (Task Feature — Pro Account)', 'ChatGPT Web', 'Claude Web'],
@@ -472,6 +496,116 @@ export const skillTranslations = {
         }
       ],
       references: [{ label: 'Repo VS Code Lyric Studio', url: 'https://github.com/adityaputrabramasta/vscode-lyric-studio' }]
+    },
+    'ps1-low-poly-video': {
+      tagline: 'Buat video explainer 3D low-poly bergaya PS1 rasio 9:16 (1080x1920, 30 fps) dengan single-file HTML Three.js, tekstur piksel 64x64 prosedural, Bayer dithering, narasi sinkron per kata, dan render Chromium + FFmpeg tanpa Blender.',
+      trigger: '/ps1-low-poly-video "Topik (mis. Cara Kerja Router Wi-Fi)"',
+      demoMedia: {
+        alt: 'Demo video explainer 3D diorama low-poly bergaya PS1 yang menampilkan router Wi-Fi memancarkan gelombang sinyal konsentris',
+        caption: 'Demo WebP 9:16 Live — Mode 3D Diorama / Signal (Explainer Router Wi-Fi, buffer PS1 270x480 upscale 4x)',
+        badge: 'DEMO WEBP 9:16',
+        specs: [
+          { label: 'FORMAT', value: '9:16 (1080×1920)' },
+          { label: 'BUFFER', value: '270×480 → 4× Nearest' },
+          { label: 'ENGINE', value: 'Three.js r149 + FFmpeg' },
+          { label: 'MODE', value: 'Cutaway / Diorama' }
+        ]
+      },
+      prerequisites: [
+        {
+          title: '1. Three.js r149 UMD & Runtime Headless Chromium',
+          note: 'Gunakan Three.js r149 UMD (window.THREE) yang di-inline di file HTML scene agar deterministik tanpa masalah CORS atau offline di headless Chromium (--headless=new --use-gl=angle --use-angle=swiftshader).'
+        },
+        {
+          title: '2. Voiceover TTS & Penyelarasan Kata (faster-whisper)',
+          note: 'Siapkan audio voiceover tunggal yang bersih lalu jalankan forced alignment (faster-whisper word_timestamps=True) untuk menghasilkan words.json lengkap dengan penanda kata stressed.'
+        }
+      ],
+      usageSteps: [
+        {
+          step: 1,
+          title: 'Konsep & Naskah Lisan Singkat',
+          description: 'Tentukan topik, bahasa, mode visual (Presenter + Cutaway atau 3D Diorama / Signal Mode), serta durasi 15-40 detik. Tandai satu kata penekanan per kalimat untuk memicu snap pose atau denyut sinyal.'
+        },
+        {
+          step: 2,
+          title: 'Voiceover & Timestamp Kata Akurat (words.json)',
+          description: 'Buat audio TTS atau gunakan rekaman suara, ekstrak waktu start/end tiap kata lewat faster-whisper (word_timestamps=True), lalu periksa ejaan tanpa mengubah timestamp akustik.'
+        },
+        {
+          step: 3,
+          title: 'Bangun Scene Three.js PS1 Single-File Deterministik',
+          description: 'Render WebGL pada buffer 270 x 480 dengan tekstur prosedural <= 64 x 64, vertex snapping, affine UVs, 4 x 4 Bayer dithering, cutaway atau gelombang konsentris rata, dan upscale 4x nearest-neighbour ke 1080 x 1920 melalui window.drawFrame(t).'
+        },
+        {
+          step: 4,
+          title: 'Visual QA lewat Contact Sheet 6-Keyframe',
+          description: 'Render 6-keyframe contact sheet (--preview-only) via headless Chromium SwiftShader WebGL sebelum export penuh guna memastikan framing, nol clipping lengan/badan, dan keterbacaan takarir di safe zone.'
+        },
+        {
+          step: 5,
+          title: 'Export MP4 Deterministik via Chromium + FFmpeg',
+          description: 'Jalankan window.drawFrame(frameIndex / 30) via CDP, kirim frame PNG ke FFmpeg (libx264, yuv420p, crf 18, 30 fps, +faststart), dan gabungkan audio narasi AAC 192k.'
+        }
+      ],
+      workflowSpecs: [
+        {
+          title: 'Mode Visual (Cutaway & 3D Diorama)',
+          bullets: [
+            'Presenter + Cutaway Mode: Host low-poly bergaya setelan jas berbicara ke kamera dan membelah objek di shader menghadap kamera untuk memperlihatkan mekanisme internal.',
+            '3D Diorama / Signal Mode (Tanpa Bongkar): Adegan diorama 3/4 atmosferik (seperti contoh demo Router Wi-Fi terlampir) yang menonjolkan sinyal, gelombang, atau komponen bergerak.',
+            'Maksimal satu label piksel kuning saat beat mekanisme plus caption satu kata huruf kapital tebal beroutline gelap di atas zona aman bawah 20%.'
+          ]
+        },
+        {
+          title: 'Pipeline Render PS1 (270 x 480 -> 4x Nearest)',
+          bullets: [
+            'Fungsi deterministik window.drawFrame(t) murni berbasis detik dan PRNG mulberry32 — dilarang memakai Math.random(), Date.now(), atau delta time rAF.',
+            'WebGL dirender 270 x 480 (antialias: false), lalu di-upscale 4x ke 1080 x 1920 dengan imageSmoothingEnabled = false agar blok piksel 4 x 4 tajam.',
+            'Tekstur prosedural <= 64 x 64 memakai THREE.NearestFilter (generateMipmaps = false) dan 5 variasi ekspresi wajah + rahang bawah 3D berengsel.',
+            'Vertex shader snap gl_Position.xy ke grid 270 x 480, affine UV mapping, kuantisasi ~23 level 4 x 4 Bayer dither, dan CRT scanlines 0.94.'
+          ]
+        },
+        {
+          title: 'Animasi Bebas Tabrakan & Matematika Cutaway / Gelombang',
+          bullets: [
+            'Aturan tangan kanan Three.js untuk lengan bawah: armLZ < 0 memutar lengan kiri keluar (Math.min(-0.20, ...)); armRZ > 0 memutar lengan kanan keluar (Math.max(0.20, ...)).',
+            'Follow-through 3 tahap per transisi kalimat: bahu (0 ms), siku (+55 ms), pergelangan (+105 ms) memakai easeOutBack serta SPEECH_SPANS (< 0.28s) dengan amplop smoothstep.',
+            'Cutaway menghadap kamera: discard lokal vLocalCutX * uClipSign < 0.0 + shell BackSide wireframe + ayun keluar (cutHalfL.rotation.y < 0, cutHalfR.rotation.y > 0).',
+            'Cincin sinyal mode Diorama menghitung titik pemancar lewat getWorldPosition() dan dijaga rata konsentris (rotation.set(Math.PI / 2, 0, 0)).'
+          ]
+        },
+        {
+          title: 'Visual QA & Gotcha (Tanpa Blender)',
+          bullets: [
+            'Wajib pakai Three.js r149 UMD (three@0.149.0/build/three.min.js) yang di-inline via CDP Page.setDocumentContent agar bebas isu offline/CORS.',
+            'Selalu inspeksi visual contact sheet 6 keyframe (--preview-only) sebelum full render untuk mendeteksi tanda rotasi terbalik atau cincin miring.',
+            'Export akhir melalui Chromium SwiftShader ANGLE + FFmpeg libx264 (yuv420p, crf 18, 30 fps, +faststart) + audio AAC 192k.'
+          ]
+        }
+      ],
+      webChatGuide: {
+        platforms: ['Gemini (Fitur Task — Akun Pro)', 'ChatGPT Web', 'Claude Web'],
+        geminiProNote:
+          'Untuk Gemini di web, gunakan akun Gemini Pro dan aktifkan fitur Task agar instruksi "PS1 Low-Poly 3D Explainer Video Studio" menyusun naskah, single-file HTML Three.js PS1, serta checklist QA secara bertahap; eksekusi TTS/faster-whisper dan rendering headless Chromium + FFmpeg tetap dijalankan di terminal lokal Anda.',
+        steps: [
+          {
+            step: 1,
+            title: 'Salin atau Unduh ps1-low-poly-video-SKILL.md',
+            description: 'Klik "Salin SKILL.md" atau "Unduh .md" di bagian atas agar spesifikasi lengkap Three.js PS1 siap dilampirkan ke sesi chat web.'
+          },
+          {
+            step: 2,
+            title: 'Gemini Akun Pro: Aktifkan Fitur Task (atau Project di Chat AI lain)',
+            description: 'Di Gemini web (akun Pro), buka fitur Task lalu lampirkan atau tempel isi SKILL.md untuk mengunci aturan shader PS1, resolusi 270x480, Bayer dithering, dan matematika animasi.'
+          },
+          {
+            step: 3,
+            title: 'Tempel Starter Prompt & Render Secara Lokal',
+            description: 'Salin starter prompt di bawah sesuai topik & mode visual pilihan (Cutaway atau 3D Diorama), cek output checklist, lalu jalankan Chromium + FFmpeg di terminal lokal.'
+          }
+        ]
+      }
     },
     'prompt-guardrails': {
       title: 'Prompt Guardrails & Penguncian Scope',

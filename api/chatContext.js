@@ -36,7 +36,7 @@ const portfolioTerms = [
     /\b(skill|skills|keahlian|teknologi|tech|stack|tools?)\b/i,
     /\b(credential|credentials|sertifikat|certificate|certification|penghargaan|kompetisi)\b/i,
     /\b(cv|resume|kontak|contact|hire|rekrut|email|github|linkedin|instagram)\b/i,
-    /\b(warehouseflow|cuanlimbah|mt5|long horizon|rag|retrieval|agent|tool.?call|ai skills?|skill\.md|guardrail|prompt|debug(?:ging)?|tdd|security|antislop|lyric|dj studio|hyperframes|remotion|llm|gguf|gemma|hugging ?face)\b/i,
+    /\b(warehouseflow|cuanlimbah|mt5|long horizon|rag|retrieval|agent|tool.?call|ai skills?|skill\.md|guardrail|prompt|debug(?:ging)?|tdd|security|antislop|lyric|dj studio|hyperframes|remotion|ps1|low.?poly|three\.?js|diorama|cutaway|bayer|llm|gguf|gemma|hugging ?face)\b/i,
     /\b(university|universitas|pendidikan|education)\b/i
 ]
 
@@ -51,6 +51,7 @@ const isIndonesianMessage = (message = '') => (
 
 const SKILL_MATCHERS = [
     { slug: 'vscode-lyric-dj-studio', pattern: /\b(vscode-lyric-dj-studio|lyric|dj[\s-]?studio|tiktok|hyperframes|remotion)\b/i },
+    { slug: 'ps1-low-poly-video', pattern: /\b(ps1-low-poly-video|ps1|low.?poly|three\.?js|diorama|cutaway|bayer)\b/i },
     { slug: 'prompt-guardrails', pattern: /\b(prompt-guardrails|guardrails?)\b/i },
     { slug: 'systematic-debugging', pattern: /\b(systematic-debugging|debug(?:ging)?)\b/i },
     { slug: 'rag-retrieval-audit', pattern: /\b(rag-retrieval-audit|rag|retrieval)\b/i },

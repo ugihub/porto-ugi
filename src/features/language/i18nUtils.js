@@ -156,6 +156,9 @@ export const localizeSkill = (skill, locale) => {
     ...(override || {}),
     // Always keep raw technical SKILL.md invariant across locales.
     skillMarkdown: skill.skillMarkdown,
+    demoMedia: skill.demoMedia
+      ? { ...skill.demoMedia, ...(override?.demoMedia || {}) }
+      : undefined,
     prerequisites: mergePrereqTranslations(skill.prerequisites, override?.prerequisites),
     usageSteps: mergeStepTranslations(skill.usageSteps, override?.usageSteps),
     workflowSpecs: override?.workflowSpecs || skill.workflowSpecs,

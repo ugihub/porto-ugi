@@ -1,13 +1,18 @@
 import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import test from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { aiSkills, skillCategories } from '../src/data/aiSkillsContent.js'
 
-test('exports 6 categories and 7 unique valid curated skills', () => {
+const root = fileURLToPath(new URL('..', import.meta.url))
+
+test('exports 6 categories and 8 unique valid curated skills', () => {
   assert.deepEqual(
     skillCategories.map((category) => category.id),
     ['all', 'creative-media', 'prompting', 'agent-workflows', 'rag-eval', 'quality-security']
   )
-  assert.equal(aiSkills.length, 7)
+  assert.equal(aiSkills.length, 8)
 
   const validCategoryIds = new Set(skillCategories.filter((c) => c.id !== 'all').map((c) => c.id))
   const slugs = new Set()
@@ -60,5 +65,38 @@ test('vscode-lyric-dj-studio captures required engines, dependencies, FX knobs, 
     'Terminal Dive'
   ]) {
     assert.ok(combinedText.includes(token), `Missing required spec token: ${token}`)
+  }
+})
+
+test('ps1-low-poly-video captures PS1 Three.js pipeline, visual modes, and WebP demo metadata', () => {
+  const ps1Skill = aiSkills.find((skill) => skill.slug === 'ps1-low-poly-video')
+  assert.ok(ps1Skill)
+  assert.equal(ps1Skill.featured, true)
+  assert.equal(ps1Skill.category, 'creative-media')
+  assert.equal(ps1Skill.demoMedia?.type, 'webp')
+  assert.equal(ps1Skill.demoMedia?.src, '/media/ps1-router-explainer.webp')
+  assert.equal(ps1Skill.demoMedia?.aspect, '9/16')
+  assert.ok(existsSync(path.join(root, 'public', 'media', 'ps1-router-explainer.webp')))
+
+  const combinedText = [
+    JSON.stringify(ps1Skill.prerequisites),
+    JSON.stringify(ps1Skill.usageSteps),
+    JSON.stringify(ps1Skill.workflowSpecs),
+    ps1Skill.skillMarkdown
+  ].join('\n')
+
+  for (const token of [
+    'three@0.149.0',
+    '270 x 480',
+    '64 x 64',
+    'Bayer',
+    'drawFrame',
+    'faster-whisper',
+    'Cutaway',
+    'Diorama',
+    'FFmpeg',
+    'Chromium'
+  ]) {
+    assert.ok(combinedText.includes(token), `Missing required PS1 spec token: ${token}`)
   }
 })

@@ -55,6 +55,34 @@ const SkillCard = ({ skill, categoryLabel, onOpenSkill }) => {
         )}
       </div>
 
+      {skill.demoMedia?.src && (
+        <div className="skill-card-preview">
+          <div className="skill-card-preview-frame">
+            <img
+              alt={skill.demoMedia.alt}
+              className={`skill-demo-img ${skill.demoMedia.pixelated ? 'is-pixelated' : ''}`}
+              decoding="async"
+              loading="lazy"
+              src={skill.demoMedia.src}
+            />
+          </div>
+          <div className="skill-card-preview-meta">
+            <span className="skill-demo-badge mono">
+              {skill.demoMedia.badge || t('skills.demoPreviewLabel')}
+            </span>
+            <span className="skill-card-preview-hint mono">
+              {t('skills.demoPreviewHint')}
+            </span>
+            {skill.demoMedia.specs?.slice(0, 2).map((spec) => (
+              <div className="skill-card-preview-spec mono" key={spec.label}>
+                <span className="demo-spec-label">{spec.label}</span>
+                <span className="demo-spec-value">{spec.value}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="skill-install-preview mono" title={skill.installPath}>
         {skill.installPath}
       </div>

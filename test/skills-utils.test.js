@@ -17,7 +17,7 @@ import {
 
 test('filterSkills combines category and padded mixed-case query across title, tags, and agents', () => {
   const byCategory = filterSkills(aiSkills, { category: 'creative-media', query: '' })
-  assert.deepEqual(byCategory.map((s) => s.slug), ['vscode-lyric-dj-studio'])
+  assert.deepEqual(byCategory.map((s) => s.slug), ['vscode-lyric-dj-studio', 'ps1-low-poly-video'])
 
   const byTagPadded = filterSkills(aiSkills, { category: 'all', query: '  TIKTOK  ' })
   assert.deepEqual(byTagPadded.map((s) => s.slug), ['vscode-lyric-dj-studio'])

@@ -110,7 +110,10 @@ export const translations = {
       workflowSpecsHeading: 'Workflow Rules & Technical Specs',
       exampleHeading: 'Ready-to-Run Example Prompt',
       relatedHeading: 'Related AI Skills',
-      stepLabel: 'STEP'
+      stepLabel: 'STEP',
+      demoPreviewLabel: 'LIVE WEBP DEMO',
+      demoPreviewHint: '9:16 PS1 Output',
+      demoShowcaseHeading: 'Rendered Example (WebP)'
     },
     contact: {
       sectionTag: 'Contact',
@@ -275,7 +278,10 @@ export const translations = {
       workflowSpecsHeading: 'Aturan Workflow & Spesifikasi Teknis',
       exampleHeading: 'Contoh Prompt Siap Pakai',
       relatedHeading: 'Skill AI Terkait',
-      stepLabel: 'LANGKAH'
+      stepLabel: 'LANGKAH',
+      demoPreviewLabel: 'DEMO WEBP LANGSUNG',
+      demoPreviewHint: 'Output PS1 9:16',
+      demoShowcaseHeading: 'Contoh Hasil Video (WebP)'
     },
     contact: {
       sectionTag: 'Kontak',

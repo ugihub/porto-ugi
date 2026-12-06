@@ -55,3 +55,19 @@ test('Playground.css provides mobile layout containment, horizontal scrollable f
   assert.match(mobileCss, /\.detail-tablist\s*\{[^}]*flex-wrap:\s*nowrap;[^}]*overflow-x:\s*auto;/s)
   assert.match(mobileCss, /\.skill-detail-actions\s*\{[^}]*flex-direction:\s*column;/s)
 })
+
+test('SkillCard and SkillDetailPage wire up 9:16 pixelated WebP demo preview and Vercel excludes media/', () => {
+  const card = read('src/sections/Playground/components/SkillCard.jsx')
+  const detail = read('src/sections/Playground/SkillDetailPage.jsx')
+  const css = read('src/sections/Playground/Playground.css')
+  const vercel = read('vercel.json')
+
+  assert.match(card, /skill-card-preview/)
+  assert.match(card, /skill\.demoMedia/)
+  assert.match(detail, /skill-detail-media/)
+  assert.match(detail, /skill-demo-frame/)
+  assert.match(css, /\.skill-card-preview-frame[\s\S]*aspect-ratio:\s*9\s*\/\s*16;/)
+  assert.match(css, /\.skill-demo-frame[\s\S]*aspect-ratio:\s*9\s*\/\s*16;/)
+  assert.match(css, /\.skill-demo-img\.is-pixelated[\s\S]*image-rendering:\s*pixelated;/)
+  assert.match(vercel, /media\//)
+})

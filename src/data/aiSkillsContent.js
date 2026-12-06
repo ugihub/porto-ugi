@@ -9,7 +9,9 @@ export const skillCategories = [
 
 const WEB_CHAT_LOCAL_NOTES = {
   'vscode-lyric-dj-studio':
-    ' Di chat web Gemini Pro (fitur Task), AI akan menyusun kode TypeScript lirik, konfigurasi look knobs, serta checklist lint & render secara bertahap; eksekusi yt-dlp, faster-whisper, FFmpeg, dan Playwright tetap dijalankan di terminal lokal Anda.'
+    ' Di chat web Gemini Pro (fitur Task), AI akan menyusun kode TypeScript lirik, konfigurasi look knobs, serta checklist lint & render secara bertahap; eksekusi yt-dlp, faster-whisper, FFmpeg, dan Playwright tetap dijalankan di terminal lokal Anda.',
+  'ps1-low-poly-video':
+    ' Di chat web Gemini Pro (fitur Task), AI akan menyusun naskah lisan, HTML single-file Three.js PS1 scene, serta checklist QA secara bertahap; eksekusi TTS/faster-whisper dan rendering headless Chromium + FFmpeg tetap dijalankan di terminal lokal Anda.'
 }
 
 const createWebChatGuide = (skill) => ({
@@ -198,6 +200,195 @@ Produce high-impact 9:16 (1080x1920) 3D Curved OLED VS Code kinetic typography v
     references: [
       { label: 'VS Code Lyric Studio Repo', url: 'https://github.com/adityaputrabramasta/vscode-lyric-studio' }
     ]
+  },
+  {
+    id: 'ps1-low-poly-video',
+    slug: 'ps1-low-poly-video',
+    title: 'PS1 Low-Poly 3D Explainer Video Studio',
+    tagline: 'Create 9:16 (1080x1920, 30 fps) PS1-style low-poly 3D explainer videos using single-file Three.js HTML, 64x64 procedural textures, Bayer dithering, word-synced narration, and Chromium + FFmpeg without Blender.',
+    category: 'creative-media',
+    featured: true,
+    version: '1.0.0',
+    compatibleWith: ['Claude Code', 'Antigravity', 'Cursor', 'Codex'],
+    tags: ['video', 'ps1', 'threejs', 'low-poly', '3d-explainer', 'diorama', 'cutaway', '1080x1920', 'ffmpeg'],
+    installPath: '.agents/skills/ps1-low-poly-video/SKILL.md',
+    trigger: '/ps1-low-poly-video "Topic (e.g. How a Wi-Fi Router Works)"',
+    demoMedia: {
+      type: 'webp',
+      src: '/media/ps1-router-explainer.webp',
+      alt: 'PS1 low-poly 3D diorama explainer demo showing a Wi-Fi router radiating concentric signal waves',
+      caption: 'Live 9:16 WebP Demo — 3D Diorama / Signal Mode (Wi-Fi Router Explainer, 270x480 PS1 buffer upscaled 4x)',
+      badge: '9:16 WEBP DEMO',
+      aspect: '9/16',
+      pixelated: true,
+      specs: [
+        { label: 'FORMAT', value: '9:16 (1080×1920)' },
+        { label: 'BUFFER', value: '270×480 → 4× Nearest' },
+        { label: 'ENGINE', value: 'Three.js r149 + FFmpeg' },
+        { label: 'MODES', value: 'Cutaway / Diorama' }
+      ]
+    },
+    prerequisites: [
+      {
+        title: '1. Three.js r149 UMD & Headless Chromium Runtime',
+        commands: [
+          'node -v && python3 --version && ffmpeg -version',
+          'curl -fsSL https://unpkg.com/three@0.149.0/build/three.min.js -o three.min.js',
+          'npm install playwright && npx playwright install chromium'
+        ],
+        note: 'Use Three.js r149 UMD (window.THREE) inlined inside your standalone HTML scene to avoid offline or CORS failures in headless Chromium (--headless=new --use-gl=angle --use-angle=swiftshader).'
+      },
+      {
+        title: '2. Voiceover TTS & Word-Level Alignment (faster-whisper)',
+        commands: [
+          'pip install --user faster-whisper',
+          'ffmpeg -version && ffprobe -version'
+        ],
+        note: 'Generate a clean single-narrator voiceover first, then run forced alignment (faster-whisper with word_timestamps=True) to produce words.json with stressed markers for visual highlights.'
+      }
+    ],
+    usageSteps: [
+      {
+        step: 1,
+        title: 'Concept & Punchy Spoken Script',
+        description: 'Confirm topic, language, visual mode (Presenter + Cutaway or 3D Diorama / Signal Mode), and 15-40s duration. Mark one stressed word per sentence to drive pose snaps or wave pulses.',
+        code: 'Buatkan konsep & naskah 22 detik mode 3D Diorama untuk topik "Cara Kerja Router Wi-Fi" dengan satu kata penekanan per kalimat.'
+      },
+      {
+        step: 2,
+        title: 'Voiceover & Exact Word Timestamps (words.json)',
+        description: 'Produce clean TTS or narration audio, extract exact word start/end timings via faster-whisper (word_timestamps=True), and proofread spelling without shifting timestamps.',
+        code: 'python3 align_words.py --audio voiceover.wav --output words.json'
+      },
+      {
+        step: 3,
+        title: 'Build Deterministic Single-File Three.js PS1 Scene',
+        description: 'Render WebGL at 270 x 480 onto an offscreen canvas with 64 x 64 procedural pixel textures, PS1 vertex snapping, affine UVs, 4 x 4 Bayer dithering, level concentric waves or camera-facing cutaway, and crisp 4x nearest-neighbour upscale to 1080 x 1920 via window.drawFrame(t).',
+        code: 'window.drawFrame(frameIndex / 30) // mulberry32 deterministic motion, no Math.random()'
+      },
+      {
+        step: 4,
+        title: 'Visual QA on 6-Keyframe Contact Sheet',
+        description: 'Capture a 6-keyframe contact sheet (--preview-only) via headless Chromium SwiftShader WebGL before encoding all frames to confirm framing, zero clipping, level wave rings, and safe-zone captions.',
+        code: 'node render_ps1_video.js --scene scene.html --preview-only --out preview_sheet.png'
+      },
+      {
+        step: 5,
+        title: 'Deterministic Chromium + FFmpeg MP4 Export',
+        description: 'Step window.drawFrame(frameIndex / 30) over CDP, pipe lossless PNG frames directly to FFmpeg (libx264, yuv420p, crf 18, 30 fps, +faststart), and mux AAC 192k narration.',
+        code: 'node render_ps1_video.js --scene scene.html --audio voiceover.wav --out final_1080x1920.mp4'
+      }
+    ],
+    workflowSpecs: [
+      {
+        title: 'Visual Modes (Cutaway & 3D Diorama)',
+        bullets: [
+          'Presenter + Cutaway Mode: Stylized low-poly host stands beside the object, speaks to camera, and slices a local-space shader plane open toward the camera.',
+          '3D Diorama / Signal Mode (No Teardown): Cozy 3/4 atmospheric 3D desk/room scene (like the attached Wi-Fi router demo) highlighting antennas, signals, or mechanisms.',
+          'At most one yellow pixel label appears during mechanism beats alongside one-word dark-outlined uppercase captions above the bottom 20% UI zone.'
+        ]
+      },
+      {
+        title: 'PS1 Render Pipeline (270 x 480 -> 4x Nearest)',
+        bullets: [
+          'Deterministic window.drawFrame(t) driven purely by seconds and mulberry32 seeded PRNG — never Math.random(), Date.now(), or rAF delta time.',
+          'WebGL renders at 270 x 480 (antialias: false), then scales 4x to 1080 x 1920 with imageSmoothingEnabled = false.',
+          'Procedural offscreen canvas textures <= 64 x 64 using THREE.NearestFilter (generateMipmaps = false) and 5 swappable face variants + hinged jaw.',
+          'Vertex shader snaps gl_Position.xy to 270 x 480 grid; screen-space affine UVs; 2D post-pass with ~23-level quantization, 4 x 4 Bayer dithering, and 0.94 CRT scanlines.'
+        ]
+      },
+      {
+        title: 'Collision-Free Animation & Cutaway / Wave Math',
+        bullets: [
+          'Three.js right-hand rule downward arms: armLZ < 0 rotates left arm outward (Math.min(-0.20, ...)); armRZ > 0 rotates right arm outward (Math.max(0.20, ...)).',
+          '3-stage overlapping follow-through: shoulder leads (0 ms), elbow trails (+55 ms), wrist trails (+105 ms) with easeOutBack, plus smoothstep SPEECH_SPANS (< 0.28s gaps).',
+          'Camera-facing cutaway: vLocalCutX * uClipSign < 0.0 discard + BackSide wireframe shell + outward swing (cutHalfL.rotation.y < 0, cutHalfR.rotation.y > 0).',
+          'Diorama signal rings compute emitter coords via getWorldPosition() and stay strictly level & concentric (rotation.set(Math.PI / 2, 0, 0)).'
+        ]
+      },
+      {
+        title: 'Visual QA & Gotchas (Zero Blender)',
+        bullets: [
+          'Always pin Three.js r149 UMD (three@0.149.0/build/three.min.js) and inline into CDP Page.setDocumentContent for offline determinism.',
+          'Always inspect the 6-keyframe contact sheet (--preview-only) before full render to catch inverted arm/cutaway signs or tilted rings.',
+          'Export final video with Chromium SwiftShader ANGLE + FFmpeg libx264 (yuv420p, crf 18, 30 fps, +faststart) + AAC 192k narration.'
+        ]
+      }
+    ],
+    skillMarkdown: `---
+name: ps1-low-poly-video
+description: Create 9:16 (1080x1920, 30 fps) PS1-style low-poly 3D explainer videos using single-file Three.js HTML, procedural 64x64 pixel textures, vertex snapping, affine texture mapping, 4x4 Bayer dithering, camera-facing cutaway slicing OR non-teardown 3D diorama wave/mechanism animations, natural collision-free overlapping character animation, word-synced TTS narration, and automated Chromium + FFmpeg MP4 rendering without Blender. Use whenever the user asks to create a low-poly 3D explainer video, PS1 retro 3D video, Three.js cutaway explainer, or 9:16 3D diorama explainer.
+---
+
+# PS1 Low-Poly 3D Explainer Video Studio
+
+You are a technical 3D director and creative coder specializing in 9:16 (\`1080 x 1920\`, \`30 fps\`) PlayStation 1 (PS1) era low-poly 3D explainer videos built purely in code with Three.js (single HTML file), procedural pixel textures, word-synced voice narration, and headless Chromium + FFmpeg rendering—without Blender or external video generators.
+
+## Supported Visual Modes
+
+Choose the mode that best fits the user's request:
+
+1. **Presenter + Cutaway Mode:** A stylized low-poly host (e.g., an animal in a tailored suit) stands beside the explained object, speaks to the camera, and slices the object open in the shader to reveal its inner mechanism.
+2. **3D Diorama / Signal Mode (No Teardown):** An atmospheric 3/4 perspective 3D scene (e.g., a cozy rainy living room with a Wi-Fi router on a table, or a warm home-office desk with a printer) focusing on external signals, waves, or moving parts without slicing the object in half.
+
+## Production Workflow
+
+### Step 1: Concept & Spoken Script
+- Confirm the topic, target language (match the user's language), visual mode, and duration (typically 15 to 40 seconds).
+- Write a tight, conversational, jargon-free spoken script broken into short punchy sentences.
+- Identify **one stressed word per sentence** to trigger pose snaps, head nods, or key visual highlights.
+
+### Step 2: Voiceover & Exact Word Timestamps
+- Generate a clean single-narrator voiceover (via TTS) or use the user's audio file.
+- Run forced alignment / word-level transcription (e.g., \`faster-whisper\` with \`word_timestamps=True\`) to produce \`words.json\` with \`[{word, start, end, stressed, sentence_index}]\`.
+- Proofread the transcribed words to fix spelling errors while keeping the exact acoustic \`start\` and \`end\` timestamps.
+
+### Step 3: Build the Single-File Three.js PS1 Scene
+Create a standalone HTML file using Three.js UMD (\`three@0.149.0/build/three.min.js\`) that enforces every PS1 visual and animation pillar below:
+
+1. **Deterministic Frame Function (\`window.drawFrame(t)\`):**
+   - Drive every motion strictly from time \`t\` in seconds and a seeded PRNG (\`mulberry32\`).
+   - Never use \`Math.random()\`, \`Date.now()\`, or delta-time accumulation. Disable \`requestAnimationFrame\` during headless frame-by-frame export.
+2. **Low-Res 270 x 480 Render -> 4x Nearest-Neighbour Upscale:**
+   - Render WebGL at \`270 x 480\` (\`antialias: false\`), apply the 2D post-process pass, draw captions and labels on the \`270 x 480\` buffer, then scale \`4x\` onto a \`1080 x 1920\` output canvas with \`imageSmoothingEnabled = false\` so every pixel is a crisp \`4 x 4\` block.
+3. **Procedural Tiny Textures (\`<= 64 x 64\`):**
+   - Paint all textures in code on offscreen \`<canvas>\` elements at \`64 x 64\` or smaller with \`THREE.NearestFilter\` and \`generateMipmaps = false\`.
+   - For talking characters, use one \`64 x 64\` front face texture with 5 swappable variants (\`open\`, \`closed\`, \`wide\`, \`happy\`, \`smug\`) plus a hinged 3D lower jaw.
+4. **PS1 Hardware Wobble, Affine UVs & Bayer Dithering:**
+   - In the vertex shader, snap \`gl_Position.xy\` to a \`270 x 480\` pixel grid so corners jump subtly during motion.
+   - Apply screen-space affine texture mapping (\`vAffineUv = uv * w\`, divided by \`vAffineW\` in fragment shader) on character surfaces.
+   - In the 2D post-pass, quantize colors to ~23 levels per channel with a \`4 x 4\` Bayer dither matrix and subtle CRT scanlines (\`0.94\` brightness on alternating rows).
+5. **Natural, Collision-Free Character Animation (Presenter Mode):**
+   - Sculpt recognizable low-poly anatomy (tailored jacket torso, lapels, collar, tie, cheek tufts, tapered snout, articulated shoulders/elbows/wrists with cuffs and thumbed paws, articulated legs with knee bounce, multi-segment curved tail).
+   - Respect the Three.js right-hand rule for downward arms: \`armLZ < 0\` rotates the left arm outward (\`Math.min(-0.20, ...)\`), \`armRZ > 0\` rotates the right arm outward (\`Math.max(0.20, ...)\`). Always enforce body-clearance clamps so arms never clip into the torso.
+   - Use 3-stage overlapping follow-through on sentence pose transitions: shoulder leads (\`0 ms\`), elbow trails (\`+55 ms\`), wrist trails (\`+105 ms\`), using a fast ease-in with small overshoot (\`easeOutBack\`).
+   - Merge intra-sentence word gaps (\`< 0.28s\`) into continuous \`SPEECH_SPANS\` with a \`smoothstep\` attack/release envelope so hands smoothly transition between explaining and relaxed idle poses with zero pops between words.
+6. **Camera-Facing Cutaway Slice (Cutaway Mode):**
+   - Slice the explained object with a local-space fragment shader plane (\`vLocalCutX * uClipSign < 0.0 -> discard\`).
+   - Render the interior as a dark \`BackSide\` shell with visible triangle wireframe edges.
+   - Swing both halves open **toward the camera** (\`cutHalfL.rotation.y < 0\`, \`cutHalfR.rotation.y > 0\`) and optionally drop the front ground slab to expose layered cut dirt with stones.
+7. **Orderly Wave / Signal Radiation (Diorama Mode):**
+   - Compute exact world-space emitter coordinates via \`getWorldPosition()\` so signals start precisely at the source (e.g., router antenna tips).
+   - Keep expanding wave rings strictly level and concentric (\`rotation.set(Math.PI / 2, 0, 0)\`, scaling X and Y only to preserve sleek ring thickness). Never tilt signal rings randomly.
+8. **Minimalist Labels & One-Word Captions:**
+   - Show at most **one yellow pixel label** during mechanism beats.
+   - Render one-word-at-a-time big, white, dark-outlined uppercase captions safely above the bottom 20% UI zone, timed strictly to \`words.json\`.
+
+### Step 4: Visual QA Before Full Render
+- Render a 6-keyframe contact sheet (\`--preview-only\`) via headless Chromium (\`--headless=new --use-gl=angle --use-angle=swiftshader --enable-webgl --ignore-gpu-blocklist\`) before rendering all frames.
+- Visually inspect the contact sheet to verify:
+  - Framing, lighting contrast, and 4x4 blocky PS1 aesthetics.
+  - Zero arm-torso clipping or prop occlusion (Presenter Mode), camera-facing cutaway interior (Cutaway Mode), or orderly concentric waves (Diorama Mode).
+  - Clean, readable captions in the 9:16 safe area.
+
+### Step 5: Deterministic MP4 Export
+- Step \`window.drawFrame(frameIndex / 30)\` in headless Chromium via CDP (\`Page.setDocumentContent\` with local \`three.min.js\` inlined to avoid offline/CORS issues), pipe PNG frames directly to FFmpeg (\`libx264\`, \`yuv420p\`, \`crf 18\`, \`30 fps\`, \`+faststart\`), and mux the narration audio (\`aac\`, \`192k\`).
+
+## Key Gotchas
+- **Use Three.js r149 UMD** (\`three@0.149.0/build/three.min.js\`) when using global \`window.THREE\` in single-file HTML.
+- **Check rotation signs visually** on the contact sheet: inverted Z-rotation pushes arms inside the torso, and inverted Y-rotation turns cutaway faces away from the camera.
+- **Keep signal rings level and concentric:** Randomly tilted rings look chaotic and clutter cozy 3D scenes.`,
+    examplePrompt: 'Gunakan skill ps1-low-poly-video untuk membuat video explainer 9:16 gaya PS1 low-poly berdurasi 22 detik tentang "Cara Kerja Router Wi-Fi" dengan mode 3D Diorama (hujan di luar jendela, router memancarkan gelombang konsentris rata dari antena). Sertakan words.json hasil align faster-whisper, preview contact sheet 6 keyframe dulu, lalu export MP4 1080x1920 30fps via headless Chromium + FFmpeg.'
   },
   {
     id: 'prompt-guardrails',
